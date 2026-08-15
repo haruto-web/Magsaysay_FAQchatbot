@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magsaysay Academy FAQ Chatbot</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <h1 class="navbar-title">🎓 Magsaysay Academy FAQ Chatbot</h1>
+                <div class="navbar-actions">
+                    <button id="userMenu" class="user-menu-btn">👤 User</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Menu</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-link active" data-page="chat">💬 Chat</a>
+                    <a href="#" class="nav-link" data-page="faqs">❓ FAQ</a>
+                    <a href="#" class="nav-link" data-page="documents">📄 Documents</a>
+                    <a href="#" class="nav-link" data-page="feedback">⭐ Feedback</a>
+                    <a href="#" class="nav-link" data-page="admin" style="display:none;">⚙️ Admin</a>
+                </nav>
+                <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+            </aside>
+
+            <!-- Chatbot Section -->
+            <section id="chatSection" class="chat-section active-section">
+                <!-- Chat Messages Area -->
+                <div id="chatMessages" class="chat-messages">
+                    <div class="welcome-message">
+                        <h2>Welcome to the Academy FAQ Chatbot</h2>
+                        <p>Ask any questions about academy rules, procedures, handbooks, and schedules!</p>
+                    </div>
+                </div>
+
+                <!-- Suggested Questions -->
+                <div class="suggested-questions">
+                    <p class="suggestion-label">Popular Questions:</p>
+                    <div id="suggestedQuestionsContainer" class="questions-grid">
+                        <!-- Suggested questions will be added here -->
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-area">
+                    <input 
+                        type="text" 
+                        id="questionInput" 
+                        class="question-input" 
+                        placeholder="Ask a question about the academy..."
+                        autocomplete="off"
+                    >
+                    <button id="sendBtn" class="send-btn">Send</button>
+                    <button id="clearBtn" class="clear-btn" title="Clear conversation">🗑️</button>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faqSection" class="faq-section">
+                <h2>Frequently Asked Questions</h2>
+                <div id="faqContainer" class="faq-list">
+                    <!-- FAQs will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Documents Section -->
+            <section id="documentsSection" class="documents-section">
+                <h2>Academy Documents</h2>
+                <div id="documentsContainer" class="documents-list">
+                    <!-- Documents will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Feedback Section -->
+            <section id="feedbackSection" class="feedback-section">
+                <h2>Send Feedback</h2>
+                <form id="feedbackForm" class="feedback-form">
+                    <div class="form-group">
+                        <label for="feedbackQuestion">Question:</label>
+                        <input type="text" id="feedbackQuestion" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackRating">Rating:</label>
+                        <div class="rating-stars">
+                            <span class="star" data-value="1">⭐</span>
+                            <span class="star" data-value="2">⭐</span>
+                            <span class="star" data-value="3">⭐</span>
+                            <span class="star" data-value="4">⭐</span>
+                            <span class="star" data-value="5">⭐</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackComment">Comment:</label>
+                        <textarea id="feedbackComment" placeholder="Your feedback..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Submit Feedback</button>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <!-- Home/Landing Page -->
+    <div id="landingPage" class="landing-page active-page">
+        <div class="landing-content">
+            <div class="landing-header">
+                <h1>🎓 Magsaysay Academy FAQ Chatbot</h1>
+                <p class="tagline">Your Smart Assistant for Academy Information</p>
+            </div>
+
+            <div class="landing-body">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <h3>Ask Questions</h3>
+                        <p>Get instant answers to questions about academy rules, procedures, and schedules from our AI-powered chatbot.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>Access Documents</h3>
+                        <p>Browse and download official academy documents including handbooks, memoranda, and guidelines.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⭐</div>
+                        <h3>Share Feedback</h3>
+                        <p>Help us improve by rating responses and sharing your feedback on the chatbot's performance.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Secure & Private</h3>
+                        <p>Your information is safe and secure. All data is stored with the highest privacy standards.</p>
+                    </div>
+                </div>
+
+                <div class="landing-about">
+                    <h2>About This Platform</h2>
+                    <p>The Magsaysay Academy FAQ Chatbot is an advanced AI-powered assistant designed specifically for cadets. It provides instant access to academy information, policies, and procedures by searching through official documents and generating accurate, helpful responses.</p>
+                    <p><strong>How it works:</strong> Simply ask any question about the academy, and our chatbot will search official documents and provide you with accurate, sourced answers.</p>
+                </div>
+            </div>
+
+            <div class="landing-footer">
+                <button id="getStartedBtn" class="get-started-btn">Get Started</button>
+                <p class="login-text">Already have an account? <button id="directLoginBtn" class="direct-login-btn">Login here</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login / Register</h2>
+                <button id="closeAuthModal" class="close-btn">&times;</button>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="authEmail">Email</label>
+                    <input type="email" id="authEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="authPassword">Password</label>
+                    <input type="password" id="authPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+            <p class="auth-footer">Using test account? Use any email and password to proceed.</p>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading response...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
