@@ -31,4 +31,5 @@ def get_db():
 
 def init_db():
     """Initialize database tables"""
+    import models  # noqa: F401 — register ORM models with Base.metadata
     Base.metadata.create_all(bind=engine)

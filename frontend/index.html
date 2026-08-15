@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
+    <div id="appContainer" class="container hidden">
         <!-- Navigation Bar -->
         <nav class="navbar">
             <div class="navbar-content">
@@ -159,23 +159,39 @@
 
     <!-- Login/Register Modal -->
     <div id="authModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content auth-modal">
             <div class="modal-header">
-                <h2>Login / Register</h2>
-                <button id="closeAuthModal" class="close-btn">&times;</button>
+                <h2 id="authModalTitle">Welcome</h2>
+                <button type="button" id="closeAuthModal" class="close-btn" aria-label="Close">&times;</button>
             </div>
+
+            <div class="auth-tabs">
+                <button type="button" id="loginTab" class="auth-tab active" data-mode="login">Login</button>
+                <button type="button" id="registerTab" class="auth-tab" data-mode="register">Register</button>
+            </div>
+
             <form id="authForm">
-                <div class="form-group">
+                <div id="authNameGroup" class="form-group auth-field hidden">
+                    <label for="authName">Full Name</label>
+                    <input type="text" id="authName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group auth-field">
                     <label for="authEmail">Email</label>
                     <input type="email" id="authEmail" placeholder="Enter your email" required>
                 </div>
-                <div class="form-group">
+                <div class="form-group auth-field">
                     <label for="authPassword">Password</label>
-                    <input type="password" id="authPassword" placeholder="Enter your password" required>
+                    <input type="password" id="authPassword" placeholder="Enter your password" required minlength="6">
                 </div>
-                <button type="submit" class="submit-btn">Login</button>
+                <div id="authConfirmGroup" class="form-group auth-field hidden">
+                    <label for="authConfirmPassword">Confirm Password</label>
+                    <input type="password" id="authConfirmPassword" placeholder="Confirm your password" minlength="6">
+                </div>
+                <p id="authError" class="auth-error hidden"></p>
+                <button type="submit" id="authSubmitBtn" class="submit-btn">Login</button>
             </form>
-            <p class="auth-footer">Using test account? Use any email and password to proceed.</p>
+
+            <p class="auth-footer">Demo mode: use any email and password to continue.</p>
         </div>
     </div>
 

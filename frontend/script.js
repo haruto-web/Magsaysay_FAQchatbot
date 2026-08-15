@@ -6,21 +6,19 @@ const WS_BASE_URL = 'ws://localhost:8000/ws';
 let currentUser = null;
 let currentSession = null;
 let currentFeedbackQuestionId = null;
+let authMode = 'login';
 
-// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     initializeApp();
     setupEventListeners();
 });
 
 function initializeApp() {
-    // Check if user is logged in
     const token = localStorage.getItem('token');
     if (!token) {
-        showAuthModal();
+        showLandingPage();
     } else {
-        loadUserData();
-        loadSuggestedQuestions();
+        enterApp();
     }
 }
 
@@ -43,8 +41,24 @@ function setupEventListeners() {
     // Logout
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
-    // Auth
+    // Landing page
+    document.getElementById('getStartedBtn').addEventListener('click', () => {
+        setAuthMode('register');
+        showAuthModal();
+    });
+    document.getElementById('directLoginBtn').addEventListener('click', () => {
+        setAuthMode('login');
+        showAuthModal();
+    });
+
+    // Auth modal
     document.getElementById('authForm').addEventListener('submit', handleAuth);
+    document.getElementById('closeAuthModal').addEventListener('click', hideAuthModal);
+    document.getElementById('authModal').addEventListener('click', (e) => {
+        if (e.target.id === 'authModal') hideAuthModal();
+    });
+    document.getElementById('loginTab').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('registerTab').addEventListener('click', () => setAuthMode('register'));
 
     // Feedback
     document.getElementById('feedbackForm').addEventListener('submit', submitFeedback);
@@ -333,47 +347,133 @@ async function submitFeedback(e) {
 }
 
 // ===== AUTHENTICATION =====
+function showLandingPage() {
+    document.getElementById('landingPage').classList.add('active-page');
+    document.getElementById('appContainer').classList.add('hidden');
+    hideAuthModal();
+}
+
+function hideLandingPage() {
+    document.getElementById('landingPage').classList.remove('active-page');
+    document.getElementById('appContainer').classList.remove('hidden');
+}
+
+function enterApp() {
+    hideLandingPage();
+    hideAuthModal();
+    loadUserData();
+    loadSuggestedQuestions();
+    currentSession = currentSession || generateSessionId();
+}
+
 function showAuthModal() {
+    clearAuthError();
     document.getElementById('authModal').classList.add('active');
+    document.getElementById('authEmail').focus();
+}
+
+function hideAuthModal() {
+    document.getElementById('authModal').classList.remove('active');
+    document.getElementById('authForm').reset();
+    clearAuthError();
+}
+
+function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+
+    document.getElementById('loginTab').classList.toggle('active', isLogin);
+    document.getElementById('registerTab').classList.toggle('active', !isLogin);
+    document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+    document.getElementById('authSubmitBtn').textContent = isLogin ? 'Login' : 'Register';
+    document.getElementById('authNameGroup').classList.toggle('hidden', isLogin);
+    document.getElementById('authConfirmGroup').classList.toggle('hidden', isLogin);
+
+    document.getElementById('authName').required = !isLogin;
+    document.getElementById('authConfirmPassword').required = !isLogin;
+    clearAuthError();
+}
+
+function showAuthError(message) {
+    const errorEl = document.getElementById('authError');
+    errorEl.textContent = message;
+    errorEl.classList.remove('hidden');
+}
+
+function clearAuthError() {
+    const errorEl = document.getElementById('authError');
+    errorEl.textContent = '';
+    errorEl.classList.add('hidden');
 }
 
 async function handleAuth(e) {
     e.preventDefault();
+    clearAuthError();
 
-    const email = document.getElementById('authEmail').value;
+    const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
+    const name = document.getElementById('authName').value.trim();
+    const confirmPassword = document.getElementById('authConfirmPassword').value;
+
+    if (!email || !password) {
+        showAuthError('Please fill in all required fields.');
+        return;
+    }
+
+    if (authMode === 'register') {
+        if (!name) {
+            showAuthError('Please enter your full name.');
+            return;
+        }
+        if (password.length < 6) {
+            showAuthError('Password must be at least 6 characters.');
+            return;
+        }
+        if (password !== confirmPassword) {
+            showAuthError('Passwords do not match.');
+            return;
+        }
+    }
+
+    const endpoint = authMode === 'login' ? 'login' : 'register';
+    const payload = authMode === 'login'
+        ? { email, password }
+        : { name, email, password };
 
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        const response = await fetch(`${API_BASE_URL}/auth/${endpoint}`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
         });
 
         const data = await response.json();
 
         if (data.success) {
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('user', JSON.stringify(data.user));
-            currentUser = data.user;
-            currentSession = generateSessionId();
-
-            document.getElementById('authModal').classList.remove('active');
-            loadUserData();
-            loadSuggestedQuestions();
-            navigateTo('chat');
-        } else {
-            alert('Login failed: ' + data.message);
+            completeAuth(data.token, data.user);
+            return;
         }
+
+        showAuthError(data.message || 'Authentication failed. Please try again.');
     } catch (error) {
-        console.error('Error logging in:', error);
-        alert('Error logging in');
+        // Demo fallback until backend auth is implemented
+        console.warn('Auth API unavailable, using demo mode:', error);
+        const demoUser = {
+            name: authMode === 'register' ? name : email.split('@')[0],
+            email,
+            role: 'cadet'
+        };
+        completeAuth(`demo_token_${Date.now()}`, demoUser);
     }
+}
+
+function completeAuth(token, user) {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+    currentUser = user;
+    currentSession = generateSessionId();
+    enterApp();
+    navigateTo('chat');
 }
 
 async function loadUserData() {
@@ -393,8 +493,10 @@ function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     currentUser = null;
-    showAuthModal();
+    currentSession = null;
     clearConversation();
+    setAuthMode('login');
+    showLandingPage();
 }
 
 // ===== UTILITY FUNCTIONS =====

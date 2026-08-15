@@ -13,9 +13,10 @@ from typing import List, Dict
 class DocumentProcessor:
     """Process PDF documents and store embeddings in ChromaDB"""
     
-    def __init__(self, chroma_db_path: str = "./chroma_data"):
+    def __init__(self, chroma_db_path: str = None):
         """Initialize ChromaDB client"""
-        self.chroma_db_path = chroma_db_path
+        self.chroma_db_path = chroma_db_path or os.getenv("CHROMA_DB_PATH", "./chroma_data")
+        chroma_db_path = self.chroma_db_path
         
         # Create ChromaDB directory if it doesn't exist
         if not os.path.exists(chroma_db_path):
